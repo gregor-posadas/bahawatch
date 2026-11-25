@@ -1,5 +1,6 @@
 id,short,name,campus,group,type,city,province,osm_pattern,hint_lat,hint_lon,osm_ref,lat,lon
 bsu,BatStateU,Batangas State University,Pablo Borbon main campus,Luzon,SUC,Batangas City,Batangas,Batangas State University,13.7565,121.0583,w129493352,13.754456,121.053130
+cdm,CDM,Colegio de Muntinlupa,Sucat,Luzon,LUC,Muntinlupa,Metro Manila,Colegio de Muntinlupa,14.4577,121.0510,w816707577,14.457743,121.050957
 clsu,CLSU,Central Luzon State University,Main campus,Luzon,SUC,Science City of Muñoz,Nueva Ecija,Central Luzon State University,15.7370,120.9300,w794431227,15.735241,120.936758
 cmu,CMU,City of Malabon University,Main campus,Luzon,LUC,Malabon,Metro Manila,City of Malabon University,14.6630,120.9560,w316913345,14.653848,120.960190
 dlsu,DLSU,De La Salle University,Taft Avenue,Luzon,Private,Manila,Metro Manila,De La Salle University,14.5646,120.9932,r11126048,14.564944,120.993099

@@ -101,7 +101,7 @@ class Places(unittest.TestCase):
 
     def test_every_site_file_carries_its_own_places(self):
         self.assertEqual(set(DATA), set(P["sites"]))
-        self.assertEqual(len(DATA), 27)                   # 25 campuses and the two pilots
+        self.assertEqual(len(DATA), 29)                   # 26 campuses, the two pilots and UC Berkeley
         for site, f in DATA.items():
             self.assertEqual(json.load(open(f, encoding="utf-8"))["places"], P["sites"][site], site)
 

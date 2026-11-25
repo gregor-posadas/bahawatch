@@ -1,4 +1,4 @@
-# BahaWatch — Flood Monitor (25 PhilDev partner campuses · Teachers Village · San Joaquin · UC Berkeley)
+# BahaWatch — Flood Monitor (26 PhilDev partner campuses · Teachers Village · San Joaquin · UC Berkeley)
 
 A web dashboard demonstrating how a network of low-cost household
 water-level sensors can produce **live, sensor-driven flood extent maps** for
@@ -122,7 +122,7 @@ All open data. Paths live in `sites.py`.
 
 | Site | Streets and creeks | Terrain | Buildings | Hazard |
 |---|---|---|---|---|
-| The 25 campuses | Geofabrik extract, cut per campus (§2.5) | FABDEM V1-2 (§2.4) | VIDA combined footprints (§2.4) | Project NOAH, the campus's province (§2.4) |
+| The 26 campuses | Geofabrik extract, cut per campus (§2.5) | FABDEM V1-2 (§2.4) | VIDA combined footprints (§2.4) | Project NOAH, the campus's province (§2.4) |
 | Teachers Village (`tv`) | Overpass export `inputs/export.geojson` (§2.1) | FABDEM V1-2, cut like a campus (`inputs/campuses/tv/`) | VIDA combined footprints | Project NOAH Metro Manila (§2.3) |
 | UC Berkeley (`berkeley`) | Overpass export, bbox `37.8660,-122.2700,37.8790,-122.2480` | **USGS 3DEP 1 m** via OpenTopography (`OTNED.012021.4269.3`), EPSG:26910, nodata −999999 → `sites/berkeley/output_USGS1m.tif` | OSM (drawn only; no blocking) | none — no public campus-scale flood hazard layer exists; the hazard UI is hidden on this tab |
 
@@ -664,7 +664,7 @@ bar under it names the campus, says the readings are simulated, and links back
 to the national map.
 
 **The national map** (`#ph`, or no hash) is the "PhilDev campuses" tab: one
-screen, a full-window vector map (§2.6) with the 25 campuses as pins by
+screen, a full-window vector map (§2.6) with the 26 campuses as pins by
 group, clustered where they crowd (Metro Manila, Cebu), and a list with
 search that ignores accents and case ("mapua", "banos") beside it. The list is a
 tree of drop-downs, island group › province › campus, closed at first; a search

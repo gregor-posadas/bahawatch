@@ -28,17 +28,17 @@ const glUp=pg=>pg.waitForFunction(()=>NATGL.state==="on"||NATGL.state==="off",nu
         clusters:cl.map(c=>c.getAttribute('aria-label')),legend:[...document.querySelectorAll('#nat-legend li')].map(l=>l.textContent),
         credit:document.getElementById('nat-credit').textContent,creditShown:(e=>e.getClientRects().length>0&&getComputedStyle(e).display!=="none")(document.getElementById('nat-credit')),desc:document.getElementById('nat-desc').textContent,title:document.title,
         tabs:[...document.querySelectorAll('#nat .site-tabs [role=tab]')].map(t=>t.dataset.site+(t.getAttribute('aria-selected')==="true"?"*":""))};});
-    assert(s.n===25&&s.shown===25&&s.inside,`${mode}: all 25 campuses are on the map, as pins or in clusters, inside the map box: ${s.shown}`);
+    assert(s.n===26&&s.shown===26&&s.inside,`${mode}: all 26 campuses are on the map, as pins or in clusters, inside the map box: ${s.shown}`);
     assert(s.labels&&s.text,`${mode}: each pin has a visible short label and a full spoken label`);
     assert(s.clusters.length>=1&&s.clusters.every(c=>/^\d+ campuses: .+Zoom in$/.test(c)),`${mode}: crowded pins become a cluster that says how many and which`);
     assert(s.legend.join("|")==="State|Local|Private|Sea",`${mode}: legend: the pin types and the sea: ${s.legend}`);
     // the tiles' credit renders only under the vector map: the outline is not from OpenStreetMap and loads no MapLibre (as rendered, not the attribute)
     if(mode==="vector")assert(s.creditShown&&s.credit==="© OpenStreetMap contributors · Open Buildings (Google, Microsoft, VIDA) · MapLibre",`${mode}: map credits shown`);
     else assert(!s.creditShown,`outline: no OpenStreetMap/OpenFreeMap/MapLibre credit under the outline`);
-    assert(s.desc==="Map of the Philippines with 25 PhilDev partner campuses: 17 in Luzon, 5 in Visayas, 3 in Mindanao. The campus list has the same campuses.",`${mode}: screen-reader description`);
+    assert(s.desc==="Map of the Philippines with 26 PhilDev partner campuses: 18 in Luzon, 5 in Visayas, 3 in Mindanao. The campus list has the same campuses.",`${mode}: screen-reader description`);
     assert(s.tabs.join()==="home,ph*,tv,sjq,berkeley,try,history,about,access"&&/PhilDev partner campuses/.test(s.title),`${mode}: tabs and title`);
     s=await pg.evaluate(()=>[...document.querySelectorAll('#nat-list details.nat-grp')].map(d=>d.dataset.group+d.dataset.n+":"+d.querySelectorAll('.nat-item').length+(d.open?"open":"")));
-    assert(s.join()==="Luzon17:17,Visayas5:5,Mindanao3:3",`${mode}: list grouped Luzon 17, Visayas 5, Mindanao 3, closed until opened: ${s}`);
+    assert(s.join()==="Luzon18:18,Visayas5:5,Mindanao3:3",`${mode}: list grouped Luzon 18, Visayas 5, Mindanao 3, closed until opened: ${s}`);
     // drop-downs: island group › province › campuses (2026-09-29 feedback)
     await pg.click('.nat-grp[data-group="Visayas"] > summary');await pg.click('.nat-prov[data-key="Visayas/Cebu"] > summary');
     s=await pg.evaluate(()=>({provs:[...document.querySelectorAll('.nat-grp[data-group="Visayas"] .nat-prov')].map(d=>d.dataset.key),shown:[...document.querySelectorAll('#nat-list .nat-item')].filter(a=>a.checkVisibility()).map(a=>a.dataset.id).join()}));
