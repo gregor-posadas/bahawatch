@@ -843,6 +843,10 @@ body[data-live="1"][data-view="public"] .p-maplegend, body[data-live="1"][data-v
 .p-live-note{font-size:14px; color:var(--ink-2); line-height:1.4; padding-top:2px}
 body[data-live="1"] .p-body{grid-template-columns:1fr}
 #p-figure{width:100%; display:flex; justify-content:center}
+/* the water surface drifts by exactly one wave, so the loop has no seam; it stops under reduced motion */
+#fig-wave{animation:fig-wave 3.6s linear infinite}
+@keyframes fig-wave{to{transform:translateX(-40px)}}
+@media (prefers-reduced-motion:reduce){#fig-wave{animation:none}}
 .p-fig svg{width:100%; max-width:1000px; height:auto; display:block}   /* grows with the page */
 .p-fig .f-cap{font-size:14px; font-weight:600; text-align:center; line-height:1.3}
 .p-fig .f-cap small{display:block; font-weight:400; color:var(--ink-2); font-size:12px}
@@ -4142,64 +4146,78 @@ const inchesOf=cm=>Math.round(cm/2.54);
 const ftIn=cm=>{const i=Math.round(cm/2.54);return `${Math.floor(i/12)}′${i%12}″`;};
 // which part of a body of height H a water depth d (both cm) reaches
 function bodyPart(d,H){const r=d/H;return r<0.07?0:r<0.25?1:r<0.32?2:r<0.5?3:r<0.62?4:r<0.78?5:r<0.9?6:7;}
-// silhouette (right half, mirrored about x=52; drawn for a 210 px tall figure with ground at y=222)
-const SIL=(()=>{const R=[[56,39],[62,42],[72,48],[78,56],[82,66],[85,92],[86,118],[85,130],[80,134],[75,130],[75,118],[72,98],[71,78],[70,66],[67,84],[65,100],[67,116],[70,128],[68,146],[66,168],[65,190],[64,208],[66,216],[70,220],[60,221],[55,218],[54,208],[54,190],[54,168],[53,146],[52,134]];
-  const L=R.slice(0,-1).reverse().map(([x,y])=>[104-x,y]);return "M"+[...R,...L].map(([x,y])=>x+" "+y).join(" L ")+" Z";})();
-// Sedan, front view, subcompact class (Vios-size): 1.70 m wide, 1.47 m tall, ground clearance 15 cm, tire top 66 cm,
-// hood 78 cm, cowl 92 cm, roof 147 cm. Original geometric drawing; the MMDA half-tire / tire marks fall on the wheel.
-function carSVG(ink){
-  const cx=FIG.carX, y=cm=>FIG.groundY-cm*FIG.pxPerCm, px=cm=>cm*FIG.pxPerCm;
-  const P=(hx,cm)=>`${(cx+px(hx)).toFixed(1)} ${y(cm).toFixed(1)}`;      // hx = half-width offset in cm (signed)
-  const R=(hx0,cm0,hx1,cm1,rx)=>`<rect x="${(cx+px(Math.min(hx0,hx1))).toFixed(1)}" y="${y(Math.max(cm0,cm1)).toFixed(1)}" width="${px(Math.abs(hx1-hx0)).toFixed(1)}" height="${px(Math.abs(cm1-cm0)).toFixed(1)}" rx="${px(rx).toFixed(1)}"`;
-  const body=`M${P(-85,23)} L${P(-86,46)} L${P(-84,79)} L${P(-72,92)} L${P(-61,137)} Q${P(-58,147)} ${P(-42,147)} L${P(42,147)} Q${P(58,147)} ${P(61,137)} L${P(72,92)} L${P(84,79)} L${P(86,46)} L${P(85,23)} Q${P(85,17)} ${P(79,17)} L${P(-79,17)} Q${P(-85,17)} ${P(-85,23)} Z`;
-  const tire=hx=>`${R(hx-10,0,hx+10,66,7)} class="tire" fill="${ink}" stroke="none"/>
-    ${R(hx-7,7,hx+7,59,5)} fill="none" stroke="var(--panel-2)" stroke-width="1.2" stroke-opacity="0.6"/>
-    <circle cx="${(cx+px(hx)).toFixed(1)}" cy="${y(33).toFixed(1)}" r="${px(6).toFixed(1)}" fill="var(--panel-2)" stroke="none"/>`;
-  const headlight=sg=>`<path class="headlight" d="M${P(sg*84,65)} L${P(sg*84,78)} L${P(sg*46,80)} L${P(sg*50,68)} Z" fill="var(--panel-2)"/>`;
-  const mirror=sg=>`${R(sg*73,96,sg*95,108,3)} class="mirror" fill="var(--panel-2)"/>`;
+// Depth reference figures (December 2026 redesign): flat line drawings in one line weight, in the manner of Japanese
+// instruction diagrams. Each figure is one drawing, not an assembly of parts. Sizes are unchanged: adult 1.60 m,
+// child 1.20 m, sedan 1.47 m tall and 1.70 m wide, motorcycle mirrors at about 1.2 m. The coordinates are for
+// FIG as set above (ground y=232, 1.25 px per cm, adult x=86, child x=150, motorcycle x=302, sedan x=482).
+function personBody(ink,shirt){return `<path d="M67 223 Q64 232 72 232 L84 232 L84 222 Z"/>
+    <path d="M105 223 Q108 232 100 232 L88 232 L88 222 Z"/>
+    <path d="M69 129 L103 129 Q104 180 101 223 L89 223 L86.6 154 L85.4 154 L83 223 L71 223 Q68 180 69 129 Z" fill="${ink}"/>
+    <path d="M58 130 Q56 139 62 139 Q67 139 66 131 Z"/>
+    <path d="M114 130 Q116 139 110 139 Q105 139 106 131 Z"/>
+    <path d="M80 63 Q70 65 64 70 Q59 75 58.5 90 L56.5 130 L66.5 131.5 L70 92 L69 132 L103 132 L102 92 L105.5 131.5 L115.5 130 L113.5 90 Q113 75 108 70 Q102 65 92 63 Q86 68 80 63 Z"${shirt}/>`;}
+function peopleSVG(ink){
+  const nss=s=>s.replace(/\/>/g,' vector-effect="non-scaling-stroke"/>');
   return `
-    ${tire(-80)}${tire(80)}
-    <path d="${body}"/>
-    <path class="windshield" d="M${P(-70,94)} L${P(70,94)} L${P(60,135)} Q${P(0,139)} ${P(-60,135)} Z" fill="${ink}" fill-opacity="0.12" stroke-width="1.4"/>
-    ${headlight(-1)}${headlight(1)}
-    ${R(-40,71,40,77,1.5)} fill="${ink}" fill-opacity="0.28" stroke="none"/>
-    <path d="M${P(-50,28)} L${P(50,28)} L${P(44,60)} L${P(-44,60)} Z" fill="${ink}" fill-opacity="0.16" stroke-width="1.4"/>
-    ${R(-19,36,19,46,1)} fill="var(--panel-2)" stroke-width="1.4"/>
-    <line x1="${(cx-px(85)).toFixed(1)}" x2="${(cx+px(85)).toFixed(1)}" y1="${y(62).toFixed(1)}" y2="${y(62).toFixed(1)}" stroke-width="1.2" stroke-opacity="0.5"/>
-    ${mirror(-1)}${mirror(1)}`;
+    ${personBody(ink,"")}
+    <path d="M82 58 L81 64 Q86 68 91 64 L90 58"/>
+    <ellipse cx="86" cy="48" rx="11.5" ry="13"/>
+    <path d="M74.6 47 Q73 32 86 31.5 Q99 32 97.4 47 Q95 39 88 38.5 Q80 38 74.6 47 Z" fill="${ink}"/>
+    <g transform="translate(150 232) scale(0.72) translate(-86 -232)">
+    ${nss(personBody(ink,' fill="#E7B800"'))}
+    </g>
+    <path d="M147 107 L146.5 111 Q150 114 153.5 111 L153 107"/>
+    <ellipse cx="150" cy="98" rx="11" ry="12"/>
+    <path d="M139 97 Q137.5 83.5 150 83 Q162.5 83.5 161 97 Q159 90 152 89.5 Q144 89 139 97 Z" fill="${ink}"/>`;
 }
-// Motorcycle, front view, underbone class (Wave / XRM / Sniper): 17″ wheel (tire top 66 cm), leg shield, handlebar 100 cm,
-// mirrors to 120 cm, crankcase 15–35 cm, exhaust header down the right side, footpegs at 30 cm. Original geometric drawing.
-function bikeSVG(ink){
-  const cx=FIG.bikeX, y=cm=>FIG.groundY-cm*FIG.pxPerCm, px=cm=>cm*FIG.pxPerCm;
-  const P=(hx,cm)=>`${(cx+px(hx)).toFixed(1)} ${y(cm).toFixed(1)}`;
-  const R=(hx0,cm0,hx1,cm1,rx)=>`<rect x="${(cx+px(Math.min(hx0,hx1))).toFixed(1)}" y="${y(Math.max(cm0,cm1)).toFixed(1)}" width="${px(Math.abs(hx1-hx0)).toFixed(1)}" height="${px(Math.abs(cm1-cm0)).toFixed(1)}" rx="${px(rx).toFixed(1)}"`;
+// Sedan, front view, subcompact class (Vios-size). The tires stand a little proud of the body, with their tops at
+// 66 cm, so the MMDA half-tire (33 cm) and tire (66 cm) marks land on rubber.
+function carSVG(ink){
   return `
-    ${R(-4,0,4,66,4)} class="tire" fill="${ink}" stroke="none"/>
-    <circle cx="${(cx).toFixed(1)}" cy="${y(33).toFixed(1)}" r="${px(4).toFixed(1)}" fill="var(--panel-2)" stroke="none"/>
-    ${R(-13,14,13,36,4)} fill="${ink}" fill-opacity="0.35"/>
-    <path d="M${P(4,38)} Q${P(14,34)} ${P(16,20)}" fill="none" stroke-width="3" stroke-linecap="round"/>
-    ${R(-27,28,-19,31,1)} fill="${ink}"/>${R(19,28,27,31,1)} fill="${ink}"/>
-    <line x1="${(cx-px(5)).toFixed(1)}" x2="${(cx-px(5)).toFixed(1)}" y1="${y(36).toFixed(1)}" y2="${y(78).toFixed(1)}" stroke-width="2.4"/>
-    <line x1="${(cx+px(5)).toFixed(1)}" x2="${(cx+px(5)).toFixed(1)}" y1="${y(36).toFixed(1)}" y2="${y(78).toFixed(1)}" stroke-width="2.4"/>
-    <path d="M${P(-12,60)} Q${P(0,74)} ${P(12,60)}" fill="var(--panel-2)"/>
-    <path d="M${P(-22,36)} L${P(-24,60)} L${P(-17,82)} L${P(17,82)} L${P(24,60)} L${P(22,36)} Q${P(0,30)} ${P(-22,36)} Z" fill="var(--panel-2)"/>
-    <path d="M${P(-13,82)} L${P(-11,104)} Q${P(0,109)} ${P(11,104)} L${P(13,82)} Z" fill="var(--panel-2)"/>
-    <circle cx="${(cx).toFixed(1)}" cy="${y(92).toFixed(1)}" r="${px(7).toFixed(1)}" fill="${ink}" fill-opacity="0.18"/>
-    ${R(-35,98,35,102,2)} fill="${ink}"/>
-    <line x1="${(cx-px(32)).toFixed(1)}" x2="${(cx-px(36)).toFixed(1)}" y1="${y(102).toFixed(1)}" y2="${y(114).toFixed(1)}" stroke-width="1.6"/>
-    <line x1="${(cx+px(32)).toFixed(1)}" x2="${(cx+px(36)).toFixed(1)}" y1="${y(102).toFixed(1)}" y2="${y(114).toFixed(1)}" stroke-width="1.6"/>
-    ${R(-42,113,-30,121,2)} class="mirror" fill="var(--panel-2)"/>${R(30,113,42,121,2)} class="mirror" fill="var(--panel-2)"/>`;
+    <rect class="tire" x="367" y="149.5" width="26" height="82.5" rx="9" fill="${ink}"/>
+    <rect class="tire" x="571" y="149.5" width="26" height="82.5" rx="9" fill="${ink}"/>
+    <path d="M392 122 L384 114" fill="none"/><path d="M572 122 L580 114" fill="none"/>
+    <rect class="mirror" x="360" y="102" width="26" height="15" rx="6"/>
+    <rect class="mirror" x="578" y="102" width="26" height="15" rx="6"/>
+    <path d="M378 212 L376 152 Q377 134 386 128 L398 120 L414 62 Q418 50 434 49 L530 49 Q546 50 550 62 L566 120 L578 128 Q587 134 588 152 L586 212 Q585 217 580 217 L384 217 Q379 217 378 212 Z"/>
+    <path class="windshield" d="M404 118 L418 67 Q421 58 431 58 L533 58 Q543 58 546 67 L560 118 Z" stroke-width="1.6"/>
+    <rect x="471" y="62" width="22" height="7" rx="3" stroke-width="1.4"/>
+    <path d="M430 118 V100 Q430 89 444 89 Q458 89 458 100 V118" fill="none" stroke-width="1.4"/>
+    <path d="M506 118 V100 Q506 89 520 89 Q534 89 534 100 V118" fill="none" stroke-width="1.4"/>
+    <path d="M384 139 Q482 131 580 139" fill="none" stroke-width="1.6"/>
+    <path class="headlight" d="M387 147 L429 144 L431 158 L390 161 Z"/>
+    <path class="headlight" d="M577 147 L535 144 L533 158 L574 161 Z"/>
+    <path d="M409 146 V159.5" fill="none" stroke-width="1.4"/><path d="M555 146 V159.5" fill="none" stroke-width="1.4"/>
+    <rect x="440" y="147" width="84" height="8" rx="2.5" fill="${ink}"/>
+    <path d="M377 172 H587" fill="none" stroke-width="1.6"/>
+    <rect x="436" y="180" width="92" height="24" rx="4"/>
+    <path d="M440 186 H524 M440 192 H524 M440 198 H524" fill="none" stroke-width="1.2"/>
+    <rect x="391" y="183" width="30" height="11" rx="4" stroke-width="1.6"/>
+    <rect x="543" y="183" width="30" height="11" rx="4" stroke-width="1.6"/>`;
+}
+// Motorcycle, front view, underbone class (Wave / XRM / Sniper): leg shield, handlebar at about 1 m, mirrors to about
+// 1.2 m, footpegs at 30 cm.
+function bikeSVG(ink){
+  return `
+    <path d="M272 194.5 H332" fill="none" stroke-width="4.5"/>
+    <path d="M270 105 L262 91" fill="none"/><path d="M334 105 L342 91" fill="none"/>
+    <ellipse class="mirror" cx="258" cy="87" rx="8" ry="5.5"/>
+    <ellipse class="mirror" cx="346" cy="87" rx="8" ry="5.5"/>
+    <path d="M262 108 Q282 100 302 104 Q322 100 342 108" fill="none" stroke-width="4.5"/>
+    <path d="M257 110 L268 106" fill="none" stroke-width="7"/><path d="M347 110 L336 106" fill="none" stroke-width="7"/>
+    <path d="M278 142 Q276 126 286 118 L318 118 Q328 126 326 142 L321 178 Q302 187 283 178 Z"/>
+    <path d="M287 120 Q285 98 302 98 Q319 98 317 120 Z"/>
+    <circle cx="302" cy="110" r="7"/>
+    <ellipse cx="282" cy="132" rx="5" ry="3.5"/><ellipse cx="322" cy="132" rx="5" ry="3.5"/>
+    <path d="M302 142 V172" fill="none" stroke-width="1.4"/>
+    <rect class="tire" x="295" y="166" width="14" height="66" rx="7" fill="${ink}"/>
+    <path d="M286 180 Q302 150 318 180 L314 184 Q302 164 290 184 Z"/>`;
 }
 function figureSVG(){
   const ink="var(--fig-ink)",water="var(--water-fig)",dim="var(--ink-2)";
   const words=[[15,0],[25,1],[50,2],[100,3]];
-  // adult: body 183 px tall (neck y=39 → ground 222) scaled so total height = 160 cm
-  const aS=(FIG.adultCm*FIG.pxPerCm-2*12-3)/183, aHeadR=12;
-  const aNeckY=FIG.groundY-183*aS, aHeadC=aNeckY-aHeadR-1;
-  // child: shorter body, proportionally bigger head
-  const cS=(FIG.childCm*FIG.pxPerCm-2*10.5-3)/183, cHeadR=10.5;
-  const cNeckY=FIG.groundY-183*cS, cHeadC=cNeckY-cHeadR-1;
+  // head centres for the faces; the "R" values are the clearance the labels keep above the hair
+  const aHeadC=48,aHeadR=17,cHeadC=98,cHeadR=17;
   const ruler=[];
   for(let cm=0;cm<=150;cm+=25)ruler.push(`<line x1="${FIG.rulerX-5}" x2="${FIG.rulerX}" y1="${cmY(cm)}" y2="${cmY(cm)}" stroke="${ink}" stroke-width="1"/><text x="${FIG.rulerX-8}" y="${cm===0?cmY(0)+9.5:cmY(cm)+3.2}" text-anchor="end" font-size="13.5" fill="${dim}">${cm}</text>`);
   for(let ft=1;ft<=5;ft++){const y=cmY(ft*30.48);ruler.push(`<line class="ft" x1="${FIG.rulerX}" x2="${FIG.rulerX+5}" y1="${y}" y2="${y}" stroke="${ink}" stroke-width="1"/><text class="ft" x="${FIG.rulerX+8}" y="${y+3.6}" font-size="11" fill="${dim}">${ft} ft</text>`);}
@@ -4211,22 +4229,18 @@ function figureSVG(){
       <text id="fig-child-w" x="${FIG.childX}" y="${cHeadC-cHeadR-14}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}"></text>
       <text x="${FIG.childX}" y="${cHeadC-cHeadR-4}" text-anchor="middle" font-size="11" fill="${dim}">1.20 m · ${ftIn(120)}</text>
     </g>
-    <g fill="var(--panel-2)" stroke="${ink}" stroke-width="2" stroke-linejoin="round">
-      <circle cx="${FIG.adultX}" cy="${aHeadC}" r="${aHeadR}"/>
-      <g transform="translate(${FIG.adultX},${FIG.groundY}) scale(${(aS*0.98).toFixed(4)},${aS.toFixed(4)}) translate(-52,-222)"><path d="${SIL}" vector-effect="non-scaling-stroke"/></g>
-      <circle cx="${FIG.childX}" cy="${cHeadC}" r="${cHeadR}"/>
-      <g transform="translate(${FIG.childX},${FIG.groundY}) scale(${(cS*1.08).toFixed(4)},${cS.toFixed(4)}) translate(-52,-222)"><path d="${SIL}" vector-effect="non-scaling-stroke"/></g>
+    <g fill="var(--panel-2)" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">${peopleSVG(ink)}
     </g>
-    <g id="fig-car" fill="var(--panel2, var(--panel-2))" stroke="${ink}" stroke-width="2" stroke-linejoin="round">
+    <g id="fig-car" fill="var(--panel-2)" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
       ${carSVG(ink)}
     </g>
-    <g id="fig-bike" fill="var(--panel-2)" stroke="${ink}" stroke-width="2" stroke-linejoin="round">
+    <g id="fig-bike" fill="var(--panel-2)" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
       ${bikeSVG(ink)}
     </g>
     <g id="fig-bike-ticks" font-family="Atkinson Hyperlegible Next, Helvetica, Arial, sans-serif" font-size="13">
       ${[[15,"engine 6″"],[30,"exhaust 12″"]].map(([cm,lab])=>`<line x1="${FIG.bikeX-45}" x2="${FIG.bikeX-37}" y1="${cmY(cm)}" y2="${cmY(cm)}" stroke="${ink}" stroke-width="1"/><text x="${FIG.bikeX-48}" y="${cmY(cm)+3.6}" text-anchor="end" fill="${dim}" data-bike="${cm}">${lab}</text>`).join("")}
-      <text id="fig-bike-w" x="${FIG.bikeX}" y="${cmY(121)-14}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}"></text>
-      <text x="${FIG.bikeX}" y="${cmY(121)-4}" text-anchor="middle" font-size="11" fill="${dim}">1.00 m · ${ftIn(100)}</text>
+      <text id="fig-bike-w" x="${FIG.bikeX}" y="${cmY(121)-19}" text-anchor="middle" font-size="12" font-weight="700" fill="${ink}"></text>
+      <text x="${FIG.bikeX}" y="${cmY(121)-9}" text-anchor="middle" font-size="11" fill="${dim}">1.00 m · ${ftIn(100)}</text>
     </g>
     <g id="fig-face-adult" data-mood="happy" transform="translate(${FIG.adultX},${aHeadC})" fill="${ink}" stroke="${ink}" stroke-width="1.6" stroke-linecap="round">
       <circle cx="-4" cy="-3" r="1.3" stroke="none"/><circle cx="4" cy="-3" r="1.3" stroke="none"/><path class="mouth" fill="none" d="M-4 3 q4 4 8 0"/>
@@ -4248,9 +4262,9 @@ function figureSVG(){
       <text x="${FIG.rulerX-8}" y="${cmY(160)-2}" text-anchor="end" font-size="11" font-weight="700" fill="${ink}">cm</text>
       <text class="ft" x="${FIG.rulerX+8}" y="${cmY(160)-2}" font-size="11" font-weight="700" fill="${ink}">ft</text>
     </g>
-    <g id="fig-water">
-      <path id="fig-wave" fill="${water}" fill-opacity="0.55" d=""/>
-      <line id="fig-line" x1="4" x2="${FIG.rulerX-3}" stroke="${water}" stroke-width="2" y1="0" y2="0"/>
+    <defs><clipPath id="fig-water-clip"><rect x="4" y="0" width="${FIG.rulerX-7}" height="${FIG.groundY}"/></clipPath></defs>
+    <g id="fig-water" clip-path="url(#fig-water-clip)">
+      <path id="fig-wave" fill="${water}" fill-opacity="0.5" d=""/>
     </g>
     <line x1="4" x2="${FIG.rulerX}" y1="${FIG.groundY}" y2="${FIG.groundY}" stroke="${ink}" stroke-width="1.6"/>
   </svg>`;
@@ -4258,13 +4272,13 @@ function figureSVG(){
 function renderFigure(s){
   const L=T(),t=tierOf(s.depth),cm=Math.round(s.depth*100);
   const y=cmY(Math.max(cm,0));
-  const wave=$("fig-wave"),line=$("fig-line"),xr=FIG.rulerX-3;
+  // one smooth wave, 40 px long, drawn wider than the figure so it can drift without a seam (see #fig-wave in the CSS)
+  const wave=$("fig-wave");
   if(cm>=3){
-    let d=`M4 ${y.toFixed(1)}`;
-    for(let x=4;x<xr;x+=10)d+=` q5 -2.2 10 0`;
-    d+=` L${xr} ${FIG.groundY} L4 ${FIG.groundY} Z`;
-    wave.setAttribute("d",d);line.setAttribute("y1",y);line.setAttribute("y2",y);line.style.display="";
-  }else{wave.setAttribute("d","");line.style.display="none";}
+    let d=`M-126 ${y.toFixed(1)} q10 -6 20 0`;
+    for(let x=-106;x<850;x+=20)d+=` t20 0`;
+    wave.setAttribute("d",d+` L870 ${FIG.groundY} L-126 ${FIG.groundY} Z`);
+  }else wave.setAttribute("d","");
   document.querySelectorAll("#fig-ticks text").forEach(el=>{
     const i=+el.dataset.mark;el.textContent=L.figMarks[i];
     el.setAttribute("font-weight",(t>=1&&i===t-1)?"700":"400");

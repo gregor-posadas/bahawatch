@@ -593,10 +593,11 @@ Top to bottom:
 1. **Status line + depth figure.** One sentence, large: "No flooding
    reported." / "Water on 3 streets." / "Mayaman St not passable to light
    vehicles." — counted by distinct street, not by unit. Below it, "Updated
-   HH:MM". Beside it, two original geometric silhouettes on one ground line —
+   HH:MM". Beside it, two original line drawings on one ground line (redrawn in December 2026 as flat, single-weight
+   drawings in the manner of Japanese instruction diagrams; the child wears the one accent colour, gold) —
    an **adult at 160 cm (5′3″)**, between the Filipino adult averages, and a
    **child at 120 cm (3′11″)**, about age 6–7 — with water drawn over both at
-   the current reading, a cm / ft ruler (feet hidden on phones), and the MMDA
+   the current reading (one flat blue wave that drifts sideways and stops under reduced motion), a cm / ft ruler (feet hidden on phones), and the MMDA
    words (gutter, half-knee, knee, waist) ticked beside the adult. The
    caption gives the depth in cm and inches and where it lands on the child
    ("Child, 1.20 m: chest-deep"), computed from depth as a fraction of the
@@ -977,6 +978,9 @@ to the OS setting).
 
 ### The car in the depth figure
 
+(Redrawn in December 2026 as a flat line drawing; the sizes and the marks below are unchanged, and the hood and
+ground-clearance heights are no longer drawn to the centimetre.)
+
 An original front-view drawing of a subcompact sedan at Vios-class
 dimensions (1.70 m wide, 1.47 m tall, 15 cm ground clearance, 66 cm tire,
 hood 78 cm, roof 1.47 m). The wheels stand a few centimetres proud of the
@@ -986,6 +990,9 @@ ruler, car-tick and body-part labels are enlarged by CSS so they read
 without pinching.
 
 ### The motorcycle in the depth figure
+
+(Redrawn in December 2026 as a flat line drawing: leg shield, handlebar, mirrors, footpegs and front tire. The
+crankcase and exhaust header are no longer drawn; the engine and exhaust ticks still mark their heights.)
 
 An original front-view underbone (Wave / XRM / Sniper class): 17″ wheel with
 the tire top at 66 cm, leg shield, handlebar at 1.00 m, mirrors to 1.20 m,
