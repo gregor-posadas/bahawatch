@@ -978,8 +978,10 @@ to the OS setting).
 
 ### The car in the depth figure
 
-(Redrawn in December 2026 as a flat line drawing; the sizes and the marks below are unchanged, and the hood and
-ground-clearance heights are no longer drawn to the centimetre.)
+(Redrawn in December 2026 as a flat line drawing at the size of the Toyota Vios, the best-selling sedan in the
+Philippines in 2025: 1,730 mm wide, 1,475 mm tall, 133 mm ground clearance, 185/60 R15 tires, whose tops are at 60 cm.
+The MMDA tire mark stays at 66 cm, the gauge's own figure, so it now sits just above the drawn tire. The geometry
+described below is the earlier drawing.)
 
 An original front-view drawing of a subcompact sedan at Vios-class
 dimensions (1.70 m wide, 1.47 m tall, 15 cm ground clearance, 66 cm tire,
