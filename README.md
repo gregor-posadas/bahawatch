@@ -991,8 +991,10 @@ without pinching.
 
 ### The motorcycle in the depth figure
 
-(Redrawn in December 2026 as a flat line drawing: leg shield, handlebar, mirrors, footpegs and front tire. The
-crankcase and exhaust header are no longer drawn; the engine and exhaust ticks still mark their heights.)
+(Redrawn in December 2026 as a flat line drawing of a scooter at the size of the Honda Click 125, the best-selling
+Honda in the Philippines in 2025: 1,062 mm tall, 679 mm wide, 132 mm ground clearance, 80/90-14 front tire. The 15 cm
+and 30 cm marks and the rule below were reasoned for the underbone described next and have not yet been re-derived
+for a scooter.)
 
 An original front-view underbone (Wave / XRM / Sniper class): 17″ wheel with
 the tire top at 66 cm, leg shield, handlebar at 1.00 m, mirrors to 1.20 m,
